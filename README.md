@@ -1,0 +1,66 @@
+# Nusa Careers
+
+**AI interview practice in Bahasa Indonesia.** Explore five example roles, compare a CV with the job requirements, and practice a two-way voice interview with Gemini Live. Review the evidence, transcript and recording in the same browser tab.
+
+[Try the live demo](https://nusa-careers.vercel.app/) · [Sample CV](docs/CV-Uji-HR.pdf) · [Engineering notes](docs/ENGINEERING.md) · [QA report](docs/QA.md)
+
+![Nusa Careers job catalog](docs/images/jobs.png)
+
+## What to try
+
+1. Open **HR Recruitment & Administration Staff** and review the qualifications.
+2. Upload the [fictional HR CV](docs/CV-Uji-HR.pdf) and select **Unggah**. Expand **Rincian nilai** to inspect the source excerpts behind the score.
+3. Select **Take interview**, check your camera and microphone, and consent to recording. Use Chrome and headphones. A voice check precedes the questions.
+4. Answer in Indonesian. The default interview has ten questions and closes automatically. Review your feedback, transcript and recording before closing the tab.
+
+The public demo has usage limits. Use synthetic data only. Starting an interview consumes the attempt for that CV and role for 30 days. These example roles are for practice. No job application is submitted.
+
+## Implementation highlights
+
+| Problem | Implementation |
+| --- | --- |
+| Feedback should be traceable | The model selects evidence by line index. The server validates indices and calculates the score from rubric weights. See [scoring](lib/ai.js). |
+| A thinking pause can trigger an interruption | A [voice gate](lib/voiceGate.js) buffers the start of speech and waits for about 3.2 seconds of silence. The [call controller](lib/live.js) suppresses model playback during the candidate's turn. |
+| Transcription fragments can arrive late | [Separate transcript buffers](lib/transcript.js) keep the next question independent of the last answer. [Candidate captions](lib/captions.js) have their own display. |
+| Interview recordings are personal | MediaRecorder mixes microphone and interviewer audio with local video. The recording stays in the tab and can be downloaded as WebM. |
+| Recruiters need configurable interviews | The admin panel controls provider, voice, scripts, question distribution and scoring rubrics per role. It does not list candidate sessions. |
+
+<details>
+<summary>Desktop and mobile job detail screens</summary>
+
+![Desktop job detail](docs/images/detail.png)
+
+<img src="docs/images/mobile.png" width="320" alt="Mobile job detail">
+
+</details>
+
+## Run locally
+
+Use Node.js 24 and npm. From the repository root run
+
+```sh
+npm ci
+node scripts/setup.mjs
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). The setup script creates a private local configuration with fresh random secrets. Existing `.env.local` files are preserved. No Supabase account is required for local file storage.
+
+**Enable AI** by signing in at [/admin-ai](http://localhost:3000/admin-ai) with username `admin` and the generated `ADMIN_PASSWORD` in your own `.env.local`. Enter your Gemini API key, test the text model and save. An account with access to the configured Gemini Live model is required for interviews. OpenAI is optional for text feedback. Provider calls may incur charges. No keys or paid credits are included.
+
+## Verification
+
+```sh
+npm test
+npm run build
+node tests/pdf.mjs
+node tests/late-captions.mjs
+```
+
+The browser tests use locally installed Google Chrome. The [optional CI template](docs/ci.example.yml) runs the unit tests and production build without provider credentials. To enable GitHub Actions, copy it to `.github/workflows/ci.yml` using an account with workflow permissions. See the [test report and limitations](docs/QA.md).
+
+## Deployment and data handling
+
+The application uses Next.js App Router, React, Supabase Postgres and Vercel. See [deployment instructions](docs/ENGINEERING.md#deployment) for required settings. Secrets belong only in server environment variables or the encrypted admin configuration.
+
+The browser extracts text from PDF and DOCX files. Selected text, microphone audio and transcripts leave the browser for processing. Basic redaction cannot guarantee anonymity. The scores are coaching feedback, not validated employment assessments. Do not use this project to automate hiring decisions.

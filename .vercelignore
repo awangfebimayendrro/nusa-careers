@@ -1,0 +1,7 @@
+.env*
+*.local.json
+tests
+.next
+node_modules
+.git
+public/pdf.worker.min.mjs

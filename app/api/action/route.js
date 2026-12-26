@@ -274,7 +274,7 @@ export async function POST(req) {
     check(
       Array.isArray(b.turns) &&
         b.turns.length > 0 &&
-        b.turns.length <= 80 &&
+        b.turns.length <= s.p.counts.reduce((a, b) => a + b, 0) &&
         b.turns.every(
           (t) => typeof t.question === "string" && typeof t.answer === "string",
         ),
@@ -287,6 +287,7 @@ export async function POST(req) {
       s.p,
       b.turns.map((t) => clean(t.answer)),
       b.turns.map((t) => clean(t.question)),
+      s.cv,
     );
     return reply({ done: true, report, turns: b.turns });
   } catch (e) {

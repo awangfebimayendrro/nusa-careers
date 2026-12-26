@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { defaults, total } from "../lib/plan.js";
+import { roles, cvReport, answerReport } from "../lib/evaluation.js";
+import { pauseSeconds } from "../lib/voiceGate.js";
+import { transcript } from "../lib/transcript.js";
+const plan = defaults("marketing");
+const line = "Saya memeriksa barang di pabrik dan menaikkan produksi 20%.";
+const review = {
+  number: 1,
+  quote: line,
+  relevance: 0,
+  levels: [4, 4, 4, 4, 4, 4],
+  reason: "Di luar konteks",
+  improve: "Berikan contoh kampanye",
+};
+const result = (patch, cv = true) =>
+  answerReport(
+    { tip: "Coba", reviews: [{ ...review, ...patch }] },
+    [line],
+    plan,
+    cv,
+  );
+test("Relevansi nol membatasi semua dimensi meskipun ada metrik", () => {
+  assert.equal(result({}).score, 0);
+  assert.equal(result({ relevance: 2 }).score, 50);
+  assert.equal(result({ relevance: 4, quote: "Bukti fiktif" }).score, 0);
+  assert.equal(result({ relevance: 4 }, false).score, 95);
+});
+test("Urutan, rentang dan jumlah dimensi divalidasi", () => {
+  for (const bad of [
+    { number: 2 },
+    { relevance: 5 },
+    { levels: [1, 2] },
+    { quote: null },
+  ])
+    assert.throws(() => result(bad));
+});
+test("Bobot spesifik posisi dan skor CV parsial dengan bukti asli", () => {
+  const items = Array.from({ length: 5 }, () => ({
+    level: 2,
+    indices: [0],
+    reason: "Contoh",
+  }));
+  items[2].indices = [];
+  const run = () =>
+    cvReport("data", { tip: "Contoh", items, question: "Apa proyek Anda?" }, [
+      line,
+    ]);
+  for (const [weights] of Object.values(roles))
+    assert.equal(total(weights), 100);
+  assert.equal(run().score, 35);
+  assert.equal(run().coverage, 4);
+  assert.equal(run().evidence[2].points, 0);
+  items[1].indices = [1];
+  assert.throws(run);
+});
+test("Jeda lebih panjang saat kalimat belum selesai", () => {
+  assert.equal(pauseSeconds("Hasilnya naik karena…"), 5.5);
+  assert.equal(pauseSeconds("Selesai."), 3.2);
+});
+test("Timestamp mengikuti pertanyaan dan melewati cek suara", () => {
+  const log = transcript();
+  log.model("Halo?");
+  log.listen(-1, 0);
+  log.candidate("Ya");
+  log.model("Pengalaman?");
+  log.listen(0, 12.5);
+  log.candidate("Magang");
+  log.commit();
+  assert.deepEqual(log.turns, [
+    { question: "Pengalaman?", answer: "Magang", at: 12.5 },
+  ]);
+});

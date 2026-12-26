@@ -22,7 +22,7 @@ Late candidate captions previously depended on the listening state. A separate d
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Eight checks covering plan validation, scoring, contact masking, ticket integrity, passwords, turn boundaries and transcript ordering |
+| `npm test` | Offline checks covering plan validation, scoring, contact masking, ticket integrity, passwords, turn boundaries and transcript ordering |
 | `node tests/pdf.mjs` | Read the included synthetic PDF through the browser extraction code |
 | `node tests/late-captions.mjs` | Verify late text in a narrow Chrome viewport |
 | `npm run build` | Next.js production build |
@@ -37,3 +37,9 @@ The browser scripts require Chrome. They use local fixtures and do not consume A
 - Verify the closing script plays automatically and both device indicators stop.
 - Compare the transcript against spoken numbers. Play both sides of the conversation and download the recording before closing the tab.
 - Confirm unauthenticated sessions cannot access admin settings.
+
+## Offline regression coverage
+
+The current tests include role-specific partial credit, empty evidence, invalid indices, out-of-order reviews, unsupported quotes and relevance caps. A response with a zero relevance label receives zero points even when all dimensions are high. These checks validate scoring arithmetic and data handling. They do not establish model accuracy.
+
+Run the built application on 127.0.0.1 port 3292 and execute node tests/scan.mjs with Chrome installed. The test creates an image-only PDF and intercepts the screening request in the browser. No provider credentials are required.

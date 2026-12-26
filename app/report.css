@@ -1,0 +1,99 @@
+.assessment .card {
+  margin: 14px 0;
+}
+.assessment .scores {
+  align-items: start;
+}
+.criterion {
+  padding: 13px 0;
+  border-top: 1px solid #e2e5f2;
+}
+.criterion summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  font-size: 15px;
+}
+.criterion summary span:before {
+  content: "＋ ";
+  color: #504bc4;
+}
+.criterion[open] summary span:before {
+  content: "− ";
+}
+.criterion strong,
+.barMetric b {
+  color: #4743b9;
+}
+.barMetric {
+  display: grid;
+  grid-template-columns: 1fr 1fr 50px;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.barMetric b {
+  text-align: right;
+}
+.assessment .row {
+  flex-wrap: wrap;
+}
+.answer button {
+  padding: 9px 15px;
+}
+.assessment blockquote {
+  white-space: pre-line;
+}
+.assessment .scores output {
+  font-size: 34px;
+}
+@media (max-width: 540px) {
+  .barMetric {
+    grid-template-columns: 1fr 52px;
+  }
+  .barMetric span {
+    grid-column: 1/-1;
+  }
+  .assessment .scores {
+    display: block;
+  }
+}
+@media print {
+  nav,
+  .screenOnly,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: white;
+    color: #111;
+  }
+  .assessment .scores {
+    display: block;
+  }
+  .criterion,
+  .answer,
+  .barMetric,
+  blockquote {
+    break-inside: avoid;
+  }
+  .assessment .card {
+    box-shadow: none;
+    padding: 12px;
+  }
+  .assessment details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  progress {
+    print-color-adjust: exact;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

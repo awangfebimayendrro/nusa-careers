@@ -5,3 +5,5 @@ tests
 node_modules
 .git
 public/pdf.worker.min.mjs
+
+public/ocr/

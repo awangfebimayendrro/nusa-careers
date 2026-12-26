@@ -15,11 +15,15 @@
 
 The public demo has usage limits. Use synthetic data only. Starting an interview consumes the attempt for that CV and role for 30 days. These example roles are for practice. No job application is submitted.
 
+## Feedback report
+
+Review the competency bars, supporting quotes and improvement notes per question. Jump to the corresponding recording segment, or choose **Cetak / Simpan PDF** and save a local PDF from the browser print dialog. Feedback is generated in the existing screening and final assessment requests. Tests use fixtures and never require Gemini credits.
+
 ## Implementation highlights
 
 | Problem | Implementation |
 | --- | --- |
-| Feedback should be traceable | The model selects evidence by line index. The server validates indices and calculates the score from rubric weights. See [scoring](lib/ai.js). |
+| Feedback should be traceable | CV criteria use role-specific weights and 0–4 evidence levels. Each interview answer is capped by relevance and validated against its quoted text. See [scoring](lib/ai.js). |
 | A thinking pause can trigger an interruption | A [voice gate](lib/voiceGate.js) buffers the start of speech and waits for about 3.2 seconds of silence. The [call controller](lib/live.js) suppresses model playback during the candidate's turn. |
 | Transcription fragments can arrive late | [Separate transcript buffers](lib/transcript.js) keep the next question independent of the last answer. [Candidate captions](lib/captions.js) have their own display. |
 | Interview recordings are personal | MediaRecorder mixes microphone and interviewer audio with local video. The recording stays in the tab and can be downloaded as WebM. |
@@ -57,10 +61,10 @@ node tests/pdf.mjs
 node tests/late-captions.mjs
 ```
 
-The browser tests use locally installed Google Chrome. The [optional CI template](docs/ci.example.yml) runs the unit tests and production build without provider credentials. To enable GitHub Actions, copy it to `.github/workflows/ci.yml` using an account with workflow permissions. See the [test report and limitations](docs/QA.md).
+The browser tests use locally installed Google Chrome. The CI workflow is designed to run tests and builds for pushes and pull requests without provider credentials. See the [test report and limitations](docs/QA.md).
 
 ## Deployment and data handling
 
 The application uses Next.js App Router, React, Supabase Postgres and Vercel. See [deployment instructions](docs/ENGINEERING.md#deployment) for required settings. Secrets belong only in server environment variables or the encrypted admin configuration.
 
-The browser extracts text from PDF and DOCX files. Selected text, microphone audio and transcripts leave the browser for processing. Basic redaction cannot guarantee anonymity. The scores are coaching feedback, not validated employment assessments. Do not use this project to automate hiring decisions.
+The browser extracts text from PDF and DOCX files. Pages without text use local Indonesian OCR. Selected text, microphone audio and transcripts leave the browser for processing. Basic redaction cannot guarantee anonymity. The scores are coaching feedback, not validated employment assessments. Do not use this project to automate hiring decisions.

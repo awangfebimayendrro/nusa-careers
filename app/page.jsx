@@ -5,28 +5,8 @@ import { api, extract } from "../lib/browser";
 import { attachCall } from "../lib/live";
 import { callMarkup } from "../lib/callMarkup";
 
-function Score({ data }) {
-  return (
-    <>
-      <output>{data.score}/100</output>
-      <progress max={100} value={data.score} />
-      <p>{data.tip}</p>
-      <details>
-        <summary>Rincian nilai</summary>
-        {data.evidence.map((e) => (
-          <div key={e.label}>
-            <b>
-              {e.label} · {e.quote ? e.weight : 0}/{e.weight}
-            </b>
-            <blockquote>
-              {e.quote || "Belum ada bukti yang ditemukan."}
-            </blockquote>
-          </div>
-        ))}
-      </details>
-    </>
-  );
-}
+import Results, { Score } from "./Report";
+import "./report.css";
 function List() {
   const [q, setQ] = useState(""),
     [mode, setMode] = useState("");
@@ -110,47 +90,8 @@ function Call({ job, ticket, finish }) {
     />
   );
 }
-function Results({ data, cv, player }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (player) ref.current.replaceChildren(player);
-  }, [player]);
-  return (
-    <>
-      <div className="scores">
-        {[
-          ["Kecocokan CV", cv],
-          ["Wawancara AI", data.report],
-        ].map(([title, score]) => (
-          <section key={title} className="card">
-            <h2>{title}</h2>
-            <Score data={score} />
-          </section>
-        ))}
-      </div>
-      <section className="card">
-        <h2>Rekaman pribadi</h2>
-        <div ref={ref} />
-      </section>
-      <section className="card">
-        <details>
-          <summary>Transkrip wawancara</summary>
-          {data.turns.map((t, i) => (
-            <div key={i}>
-              <b>{t.question}</b>
-              <blockquote>{t.answer}</blockquote>
-            </div>
-          ))}
-        </details>
-      </section>
-      <p className="muted">
-        Skor latihan mengukur bukti dalam jawaban. Tidak ada keputusan
-        perekrutan. Hasil tidak disimpan setelah tab dimuat ulang.
-      </p>
-    </>
-  );
-}
 function Detail({ id }) {
+  const [status, setStatus] = useState("");
   const [info, setInfo] = useState(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
@@ -178,10 +119,12 @@ function Detail({ id }) {
   async function screen(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    setStatus("Membaca CV…");
     setBusy(true);
     setMessage("");
     try {
-      const lines = await extract(data.get("cv"));
+      const lines = await extract(data.get("cv"), setStatus);
+      setStatus("Menganalisis bukti…");
       setSession(
         await api("screen", {
           lines,
@@ -206,7 +149,12 @@ function Detail({ id }) {
         </small>
         <h1>{j[0]}</h1>
         {result ? (
-          <Results data={result} cv={session.cv} player={player.current} />
+          <Results
+            role={j[0]}
+            data={result}
+            cv={session.cv}
+            player={player.current}
+          />
         ) : (
           <Call
             job={id}
@@ -270,7 +218,7 @@ function Detail({ id }) {
                   <aside>AI belum terhubung. Hubungi pengelola demo.</aside>
                 )}
                 <button disabled={!info?.ready || busy}>
-                  {busy ? "Menganalisis CV…" : "Unggah"}
+                  {busy ? status : "Unggah"}
                 </button>
               </form>
             )}

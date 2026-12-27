@@ -7,6 +7,7 @@ export function Score({ data }) {
       <output>{data.score}/100</output>
       <progress aria-label="Skor" max="100" value={data.score} />
       <p>{data.tip}</p>
+      {data.warning && <aside role="status">{data.warning}</aside>}
       <p className="muted">
         Bukti relevan pada {data.coverage} dari {count}{" "}
         {data.reviews ? "jawaban" : "kriteria"}.{" "}

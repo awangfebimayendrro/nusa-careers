@@ -218,7 +218,7 @@ function Detail({ id }) {
                   <aside>AI belum terhubung. Hubungi pengelola demo.</aside>
                 )}
                 <button disabled={!info?.ready || busy}>
-                  {busy ? status : "Unggah"}
+                  {busy ? status : message ? "Coba lagi" : "Unggah"}
                 </button>
               </form>
             )}

@@ -52,8 +52,10 @@ test("Bobot spesifik posisi dan skor CV parsial dengan bukti asli", () => {
   assert.equal(run().score, 35);
   assert.equal(run().coverage, 4);
   assert.equal(run().evidence[2].points, 0);
+  assert.match(run().warning, /1 kriteria/);
   items[1].indices = [1];
-  assert.throws(run);
+  assert.equal(run().evidence[1].points, 0);
+  assert.match(run().warning, /2 kriteria/);
 });
 test("Jeda lebih panjang saat kalimat belum selesai", () => {
   assert.equal(pauseSeconds("Hasilnya naik karena…"), 5.5);

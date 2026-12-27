@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cvLines } from "../../../lib/redact.js";
 import { jobs } from "../../../lib/jobs";
 import { defaults, valid } from "../../../lib/plan";
 import {
@@ -200,15 +201,7 @@ export async function POST(req) {
         b.provider === cfg.provider,
         "Provider berubah. Muat ulang dan periksa persetujuan.",
       );
-      const lines = b.lines
-        .map(clean)
-        .filter(
-          (t) =>
-            t.trim() &&
-            !/disamarkan|^(nama|agama|gender|tanggal lahir|alamat|ponsel|telepon|nik|ktp|name|address)\b/i.test(
-              t,
-            ),
-        );
+      const lines = cvLines(b.lines);
       check(lines.length, "Teks CV belum terbaca.");
       await protect(b.captcha);
       const room = digest(job + JSON.stringify(lines));

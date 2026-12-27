@@ -5,6 +5,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
   const files = {
+    "/redact.js": "lib/redact.js",
     "/pdf.mjs": "node_modules/pdfjs-dist/build/pdf.mjs",
     "/pdf.worker.min.mjs": "public/pdf.worker.min.mjs",
     "/cv.pdf": "docs/CV-Dummy-Data-Analyst.pdf",

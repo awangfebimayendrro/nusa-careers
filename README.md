@@ -6,12 +6,16 @@
 
 ![Nusa Careers job catalog](docs/images/jobs.png)
 
+## Scope
+
+Nusa is a self-service practice project. It covers CV extraction and evidence matching, an adaptive voice interview, and feedback on the recorded answers. The admin panel configures roles and interview settings. It has no candidate inbox, hiring pipeline, ranking or selection decision. No account is required for practice.
+
 ## What to try
 
 1. Open **HR Recruitment & Administration Staff** and review the qualifications.
-2. Upload the [fictional HR CV](docs/CV-Uji-HR.pdf) and select **Unggah**. Expand **Rincian nilai** to inspect the source excerpts behind the score.
+2. Upload the [fictional HR CV](docs/CV-Uji-HR.pdf) and select **Unggah**. Expand a criterion to inspect the source excerpts behind its score.
 3. Select **Take interview**, check your camera and microphone, and consent to recording. Use Chrome and headphones. A voice check precedes the questions.
-4. Answer in Indonesian. The default interview has ten questions and closes automatically. Review your feedback, transcript and recording before closing the tab.
+4. Leave a moment of background sound during the device check. Answer in Indonesian. The microphone normally detects pauses. If it keeps listening after you finish, press **Selesai menjawab** during an active answer. The default interview has ten questions and closes automatically. Review your feedback, transcript and recording before closing the tab.
 
 The public demo has usage limits. Use synthetic data only. Starting an interview consumes the attempt for that CV and role for 30 days. These example roles are for practice. No job application is submitted.
 
@@ -51,6 +55,23 @@ npm run dev
 Open [localhost:3000](http://localhost:3000). The setup script creates a private local configuration with fresh random secrets. Existing `.env.local` files are preserved. No Supabase account is required for local file storage.
 
 **Enable AI** by signing in at [/admin-ai](http://localhost:3000/admin-ai) with username `admin` and the generated `ADMIN_PASSWORD` in your own `.env.local`. Enter your Gemini API key, test the text model and save. An account with access to the configured Gemini Live model is required for interviews. OpenAI is optional for text feedback. Provider calls may incur charges. No keys or paid credits are included.
+
+## Evaluation results and limits
+
+These are functional checks, not estimates of model accuracy.
+
+| Check | Observed result |
+| --- | --- |
+| Offline regression after the voice gate change | 22 tests passed. Production builds passed after the redaction, scoring and voice changes. |
+| Early exit with 10 planned questions | One perfect response yields 10/100 overall, four yield 40/100. An individual response still displays its own score. |
+| Synthetic microphone input | Constant noise at three amplitudes did not trigger an answer. Speech followed by the same noise ended automatically. Manual completion produced one end event. |
+| Earlier hosted Data Analyst exercise | Synthetic CV 100/100 and interview 58/100. The two unrelated answers and one admission of no knowledge received zero. Some technical answers received high scores without addressing the question directly. |
+
+The overall interview score divides the sum of unrounded weighted answer points by the configured question count. Missing responses contribute zero, including when the transcript is lost or the connection drops. The sound check is excluded. A session with no recorded answers has no assessment.
+
+No human-labelled reference set or repeatability study was used. The earlier hosted exercise predates the current changes. Its scores cannot establish agreement with human reviewers, fairness or reliability. Evidence matching can miss context, and speech recognition can mishear numbers. Steady synthetic noise does not reproduce overlapping speakers, music or all physical microphones.
+
+Phone masking is heuristic. It recognises Indonesian mobile and area codes, explicitly labelled contacts and international dialing prefixes. Unlabelled local numbers can be ambiguous. Never rely on it to anonymize real personal data.
 
 ## Verification
 

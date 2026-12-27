@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaults, total } from "../lib/plan.js";
+import { defaults, total, valid } from "../lib/plan.js";
 import { roles, cvReport, answerReport } from "../lib/evaluation.js";
 import { pauseSeconds } from "../lib/voiceGate.js";
 import { transcript } from "../lib/transcript.js";
@@ -38,6 +38,22 @@ test("Sesi terhenti dihitung terhadap seluruh pertanyaan yang direncanakan", () 
     assert.equal(r.evidence[0].points,full.weights[0]*n/10);
   }
   assert.throws(()=>answerReport({reviews:[review],tip:"Uji"},[line],{...plan,counts:[0,0,0,0,0]},true));
+});
+test("Aturan CV mengikuti ID meski urutan dan label berubah", () => {
+  const reversed = { ...plan };
+  for (const key of ["rubric", "rubricIds", "weights"])
+    reversed[key] = [...plan[key]].reverse();
+  reversed.rubric[0] = "Kecocokan dokumen";
+  assert.ok(valid(reversed));
+  const run = (p) => answerReport(
+    { reviews: [{ ...review, relevance: 4 }], tip: "Uji" }, [line], p, false,
+  );
+  assert.equal(run(reversed).score, 95);
+  assert.equal(run(reversed).evidence[0].points, 0);
+  assert.equal(run(reversed).evidence.at(-1).points, 25);
+  assert.equal(run({ ...plan, rubricIds: undefined }).score, 95);
+  reversed.rubricIds[0] = reversed.rubricIds[1];
+  assert.ok(!valid(reversed));
 });
 test("Urutan, rentang dan jumlah dimensi divalidasi", () => {
   for (const bad of [

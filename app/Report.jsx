@@ -1,7 +1,7 @@
 import { useRef, useEffect } from "react";
 const shown = (n) => Math.round(n * 10) / 10;
 export function Score({ data }) {
-  const count = data.reviews?.length || data.evidence.length;
+  const count = data.planned ?? data.evidence.length;
   return (
     <>
       <output>{data.score}/100</output>
@@ -94,7 +94,8 @@ export default function Results({ data, cv, player, role }) {
             "Pertahankan jawaban yang spesifik dan terukur."}
         </p>
         <p className="muted">
-          Skor akhir adalah rata-rata tertimbang dari jawaban yang terekam.
+          Skor akhir dibagi dengan jumlah pertanyaan yang direncanakan.
+          {report.unanswered > 0 && ` Ada ${report.unanswered} pertanyaan tanpa jawaban terekam yang bernilai nol. `}
           Setiap aspek dinilai 0–4 dan dibatasi oleh relevansi serta bukti.
           Jawaban yang tidak terkait mendapat nol.
         </p>

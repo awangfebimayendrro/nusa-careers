@@ -4,7 +4,7 @@ import { defaults, total } from "../lib/plan.js";
 import { roles, cvReport, answerReport } from "../lib/evaluation.js";
 import { pauseSeconds } from "../lib/voiceGate.js";
 import { transcript } from "../lib/transcript.js";
-const plan = defaults("marketing");
+const plan = {...defaults("marketing"), counts:[1,0,0,0,0]};
 const line = "Saya memeriksa barang di pabrik dan menaikkan produksi 20%.";
 const review = {
   number: 1,
@@ -26,6 +26,18 @@ test("Relevansi nol membatasi semua dimensi meskipun ada metrik", () => {
   assert.equal(result({ relevance: 2 }).score, 50);
   assert.equal(result({ relevance: 4, quote: "Bukti fiktif" }).score, 0);
   assert.equal(result({ relevance: 4 }, false).score, 95);
+});
+test("Sesi terhenti dihitung terhadap seluruh pertanyaan yang direncanakan", () => {
+  const full = defaults("marketing");
+  for (const n of [1,4,10]) {
+    const reviews=Array.from({length:n},(_,i)=>({...review,number:i+1,relevance:4}));
+    const r=answerReport({reviews,tip:"Uji"},Array(n).fill(line),full,true);
+    assert.equal(r.score,n*10);
+    assert.equal(r.unanswered,10-n);
+    assert.equal(r.reviews[0].score,100);
+    assert.equal(r.evidence[0].points,full.weights[0]*n/10);
+  }
+  assert.throws(()=>answerReport({reviews:[review],tip:"Uji"},[line],{...plan,counts:[0,0,0,0,0]},true));
 });
 test("Urutan, rentang dan jumlah dimensi divalidasi", () => {
   for (const bad of [

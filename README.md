@@ -1,6 +1,6 @@
-# Nusa Careers
+# Nusa Careers — AI CV Screening & Live Voice Interviews
 
-**AI interview practice in Bahasa Indonesia.** Explore five example roles, compare a CV with the job requirements, and practice a two-way voice interview with Gemini Live. Review the evidence, transcript and recording in the same browser tab.
+Practice a job interview in Bahasa Indonesia, from the first CV check to feedback on each answer. Nusa compares your CV with the requirements of a sample role, then uses Gemini Live to ask follow-up questions based on what you say. Review your score alongside the supporting excerpts, transcript and recording.
 
 [Try the live demo](https://nusa-careers.vercel.app/) · [Sample CV](docs/CV-Uji-HR.pdf) · [Engineering notes](docs/ENGINEERING.md) · [QA report](docs/QA.md)
 
